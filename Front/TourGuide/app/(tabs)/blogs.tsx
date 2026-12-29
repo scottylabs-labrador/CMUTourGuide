@@ -10,16 +10,16 @@ import {
   ActivityIndicator,
 } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
-import { useRouter } from 'expo-router';
 import { Ionicons } from '@expo/vector-icons';
 import * as Haptics from 'expo-haptics';
 import { LinearGradient } from 'expo-linear-gradient';
 import { Image } from 'expo-image';
-import { fetchBlogPosts, getCachedBlogPosts, filterByCategory } from '../services/blogService';
-import type { BlogPost } from '../types/blog';
-import ScreenHeader from '../components/ScreenHeader';
-import EmptyState from '../components/EmptyState';
-import { COLORS } from '../constants/colors';
+import { fetchBlogPosts, getCachedBlogPosts, filterByCategory } from '../../services/blogService';
+import type { BlogPost } from '../../types/blog';
+import AppHeader from '../../components/AppHeader';
+import { useTabBarSpace } from '../../components/TabBar';
+import EmptyState from '../../components/EmptyState';
+import { COLORS } from '../../constants/colors';
 
 const { width: SCREEN_WIDTH } = Dimensions.get('window');
 
@@ -32,7 +32,7 @@ const CATEGORIES = [
 ];
 
 export default function BlogScreen() {
-  const router = useRouter();
+  const tabBarSpace = useTabBarSpace();
   const [selectedPost, setSelectedPost] = useState<BlogPost | null>(null);
   const [activeCategory, setActiveCategory] = useState('all');
   const [posts, setPosts] = useState<BlogPost[] | null>(null);
@@ -156,12 +156,9 @@ export default function BlogScreen() {
   };
 
   return (
-    <SafeAreaView className="flex-1 bg-[#F8F9FA]" edges={['left', 'right', 'bottom']}>
+    <SafeAreaView className="flex-1 bg-[#F8F9FA]" edges={['left', 'right']}>
       {/* Header */}
-      <ScreenHeader
-        title="Blog"
-        onBack={() => router.back()}
-      />
+      <AppHeader title="Blogs" />
 
       {/* Category Filters */}
       <ScrollView
@@ -215,7 +212,7 @@ export default function BlogScreen() {
           renderItem={renderPostItem}
           keyExtractor={(item) => item.id}
           ListHeaderComponent={renderFeaturedPost}
-          contentContainerStyle={{ paddingBottom: 24 }}
+          contentContainerStyle={{ paddingBottom: tabBarSpace }}
           showsVerticalScrollIndicator={false}
           refreshing={refreshing}
           onRefresh={onPullRefresh}

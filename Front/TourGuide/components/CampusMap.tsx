@@ -1,13 +1,11 @@
 import React, { useState, useRef, useEffect } from 'react';
 import {
   View,
-  Text,
   TouchableOpacity,
   StyleProp,
   ViewStyle,
   Animated,
 } from 'react-native';
-import { Ionicons } from '@expo/vector-icons';
 import MapView, { Polygon, Polyline, Marker, Callout, Region } from 'react-native-maps';
 import * as Location from 'expo-location';
 import { useBuildings } from '../contexts/BuildingContext';
@@ -43,15 +41,16 @@ import {
   OFF_CAMPUS_THRESHOLD_M,
 } from '../constants/map';
 import type { BuildingId, LatLng } from '../types/building';
+import { Icon, Text } from './ui';
 
 interface CampusMapProps {
   style?: StyleProp<ViewStyle>;
   /** Called when an unlocked building marker is pressed. */
   onBuildingPress?: (id: string) => void;
-  /** Show the floating "recenter" home button in the top-right corner. */
+  /** Show the floating "recenter" button in the bottom-right corner. */
   showControls?: boolean;
-  /** When provided, renders an expand button in the bottom-right corner. */
-  onExpand?: () => void;
+  /** Space to keep clear at the bottom, e.g. under the floating tab bar. */
+  bottomInset?: number;
   /** When set, draws the polyline for this route on the map. */
   activeRouteId?: string | null;
 }
@@ -105,7 +104,7 @@ export default function CampusMap({
   style,
   onBuildingPress,
   showControls = true,
-  onExpand,
+  bottomInset = 12,
   activeRouteId = null,
 }: CampusMapProps) {
   const { isUnlocked, isScannable } = useBuildings();
@@ -316,6 +315,7 @@ export default function CampusMap({
         ref={mapRef}
         style={{ flex: 1 }}
         initialRegion={INITIAL_REGION}
+        mapPadding={{ top: 0, right: 0, bottom: bottomInset, left: 0 }}
         showsBuildings
         showsIndoors={false}
         showsPointsOfInterests={false}
@@ -452,27 +452,18 @@ export default function CampusMap({
               <View className="items-center" style={{ opacity: style.opacity }}>
                 {labelsVisible && (
                   <View
-                    className="flex-row items-center px-1 py-[2px] rounded-[4px] mb-[2px]"
+                    className="flex-row items-center gap-[3px] px-1 py-[2px] mb-[2px]"
                     style={[{ backgroundColor: 'rgba(255,255,255,0.85)' }, SHADOWS.marker]}
                   >
                     {showLocked && (
-                      <Ionicons
-                        name="lock-closed"
-                        size={10}
-                        color={COLORS.locked}
-                        style={{ marginRight: 3 }}
-                      />
+                      <Icon name="lock-fill" size={10} color={COLORS.locked} />
                     )}
                     {style.showCheck && (
-                      <Ionicons
-                        name="checkmark-circle"
-                        size={11}
-                        color={VISITED_GREEN}
-                        style={{ marginRight: 3 }}
-                      />
+                      <Icon name="check-circle-fill" size={11} color={VISITED_GREEN} />
                     )}
                     <Text
-                      className="font-serif-semi text-[11px] text-center"
+                      variant="tab"
+                      className="text-center"
                       style={{
                         color: labelColor,
                         maxWidth: 100,
@@ -500,15 +491,13 @@ export default function CampusMap({
       {/* Off-campus notice: a banner over the top of the map so it stays browsable */}
       {offCampus && (
         <View
-          className="absolute top-2 left-3 right-3 flex-row items-center px-3 py-2 rounded-lg"
-          style={[{ backgroundColor: COLORS.background, zIndex: 20 }, SHADOWS.card]}
+          className="absolute top-3 left-3 right-3 flex-row items-center gap-3 border border-steel bg-white px-3 py-2"
+          style={[{ zIndex: 20 }, SHADOWS.card]}
         >
-          <Ionicons name="walk-outline" size={20} color={CMU_RED} />
-          <View className="ml-2 flex-1">
-            <Text className="font-serif-semi text-[13px]" style={{ color: COLORS.textPrimary }}>
-              You’re not on campus yet
-            </Text>
-            <Text className="font-sans text-[11px]" style={{ color: COLORS.textSecondary }}>
+          <Icon name="person-walking" size={20} color={CMU_RED} />
+          <View className="flex-1">
+            <Text variant="label">You’re not on campus yet</Text>
+            <Text variant="caption" color="iron">
               {activeRouteId
                 ? "Come to CMU's main campus to start this tour."
                 : "Come to CMU's main campus to scan buildings."}
@@ -532,26 +521,15 @@ export default function CampusMap({
             onPress={hasRoute ? peekFullRoute : undefined}
             activeOpacity={hasRoute ? 0.8 : 1}
             disabled={!hasRoute}
-            className="absolute bottom-2 left-3 px-3 py-2 rounded-lg max-w-[65%]"
-            style={[
-              { backgroundColor: COLORS.background, zIndex: 30 },
-              SHADOWS.card,
-            ]}
+            className="absolute left-3 min-h-[48px] max-w-[65%] justify-center border border-steel bg-white px-3 py-2"
+            style={[{ bottom: bottomInset, zIndex: 30 }, SHADOWS.card]}
           >
             <View className="flex-row items-center">
               <View style={{ flexShrink: 1 }}>
-                <Text
-                  className="font-serif-semi text-[12px]"
-                  style={{ color: hasRoute ? CMU_RED : COLORS.textSecondary }}
-                  numberOfLines={1}
-                >
+                <Text variant="label" color={hasRoute ? 'red' : 'iron'} numberOfLines={1}>
                   {hasRoute ? `Route: ${route!.name}` : 'No route selected'}
                 </Text>
-                <Text
-                  className="font-sans text-[10px] mt-[1px]"
-                  style={{ color: COLORS.textSecondary }}
-                  numberOfLines={1}
-                >
+                <Text variant="tab" color="iron" numberOfLines={1}>
                   {hasRoute
                     ? nextStopBuilding
                       ? `Next: ${nextStopBuilding.title}`
@@ -560,40 +538,26 @@ export default function CampusMap({
                 </Text>
               </View>
               {hasRoute && (
-                <Ionicons
-                  name="eye-outline"
-                  size={14}
-                  color={COLORS.textSecondary}
-                  style={{ marginLeft: 10 }}
-                />
+                <View className="ml-3">
+                  <Icon name="eye" size={16} color={COLORS.textSecondary} />
+                </View>
               )}
             </View>
           </TouchableOpacity>
         );
       })()}
 
-      {(showControls || onExpand) && (
-        <View className="absolute bottom-3 right-3 z-10 flex flex-row gap-2">
-          {showControls && (
-            <TouchableOpacity
-              onPress={resetHome}
-              activeOpacity={0.9}
-              className="h-10 w-10 rounded-xl bg-white items-center justify-center shadow"
-            >
-              <Ionicons name="home" size={20} color={CMU_RED} />
-            </TouchableOpacity>
-          )}
-
-          {onExpand && (
-            <TouchableOpacity
-              onPress={onExpand}
-              activeOpacity={0.9}
-              className="h-10 w-10 rounded-xl bg-white items-center justify-center shadow"
-            >
-              <Ionicons name="expand-outline" size={20} color={CMU_RED} />
-            </TouchableOpacity>
-          )}
-        </View>
+      {showControls && (
+        <TouchableOpacity
+          onPress={resetHome}
+          activeOpacity={0.9}
+          accessibilityRole="button"
+          accessibilityLabel="Recenter on campus"
+          className="absolute right-3 h-12 w-12 items-center justify-center border border-steel bg-white"
+          style={[{ bottom: bottomInset }, SHADOWS.card]}
+        >
+          <Icon name="crosshair" size={20} color={CMU_RED} />
+        </TouchableOpacity>
       )}
     </View>
   );
