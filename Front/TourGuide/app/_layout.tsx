@@ -141,8 +141,8 @@ export default function RootLayout() {
             <Stack.Screen name="camera" options={{ headerShown: false }} />
             <Stack.Screen name="chat" options={{ headerShown: false }} />
             <Stack.Screen name="map" options={{ headerShown: false }} />
-            <Stack.Screen name="blog" options={{ headerShown: false }} />
             <Stack.Screen name="info" options={{ headerShown: false }} />
+            <Stack.Screen name="menu" options={{ animation: 'fade' }} />
           </Stack>
           <GlobalSummaryModal />
           <GlobalRouteCompletionModal />

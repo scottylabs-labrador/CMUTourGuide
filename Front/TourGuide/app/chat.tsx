@@ -17,11 +17,15 @@ import { Image } from 'expo-image';
 import { Message } from '../types/chat';
 import { useChatSession } from '../hooks/useChatSession';
 import ScreenHeader from '../components/ScreenHeader';
+import { Button, IconButton } from '../components/ui';
 import { CMU_RED, COLORS } from '../constants/colors';
 import { FONTS } from '../constants/typography';
 import { SHADOWS } from '../constants/layout';
 import { usePostHog } from 'posthog-react-native';
 import { getBuilding } from '../services/buildingService';
+
+// Shown in new chats with no building; each has an article in Back/src/knowledge/campus
+const SAMPLE_QUESTIONS = ['What is Buggy?', 'Where can I eat on campus?', 'Where do campus tours start?'];
 
 const DOT_STYLE = { width: 6, height: 6, borderRadius: 3, backgroundColor: CMU_RED, marginHorizontal: 2 };
 
@@ -60,17 +64,21 @@ export default function ChatScreen() {
   });
 
   const canSend = inputText.trim() !== '' && !isTyping;
+  const showSamples = !sessionId && !buildingIdState && messages.length === 1;
 
-  const handleSend = async () => {
-    if (!canSend) return;
-    const text = inputText.trim();
-    setInputText('');
+  const send = async (text: string) => {
     posthog.capture('chat_message_sent', {
       building_id: building_id ? String(building_id) : null,
       building_name: building_name ? String(building_name) : null,
       message_length: text.length,
     });
     await sendMessage(text);
+  };
+
+  const handleSend = () => {
+    if (!canSend) return;
+    setInputText('');
+    send(inputText.trim());
   };
 
   const renderMessage = ({ item }: { item: Message }) => (
@@ -143,6 +151,14 @@ export default function ChatScreen() {
     </View>
   );
 
+  const renderSamples = () => (
+    <View className="gap-3 px-4 pt-3">
+      {SAMPLE_QUESTIONS.map((q) => (
+        <Button key={q} label={q} variant="outline" className="bg-white" onPress={() => send(q)} />
+      ))}
+    </View>
+  );
+
   return (
     <SafeAreaView className="flex-1 bg-[#F8F9FA]" edges={['left', 'right', 'bottom']}>
       <KeyboardAvoidingView
@@ -151,12 +167,9 @@ export default function ChatScreen() {
       >
         {/* Header */}
         <ScreenHeader
-          title={(buildingIdState && getBuilding(buildingIdState)?.title) || "CMU Explorer"}
+          title={(buildingIdState && getBuilding(buildingIdState)?.title) || "Ask a Question"}
           onBack={() => router.back()}
-          rightAction={{
-            icon: 'add',
-            onPress: () => router.dismissTo("/camera"),
-          }}
+          action={<IconButton icon="plus-lg" label="Scan another building" onPress={() => router.dismissTo("/camera")} />}
         />
 
         {/* Messages */}
@@ -168,7 +181,7 @@ export default function ChatScreen() {
           className="flex-1"
           contentContainerStyle={{ paddingVertical: 16 }}
           ListHeaderComponent={renderImageMessage}
-          ListFooterComponent={isTyping ? renderTypingIndicator : null}
+          ListFooterComponent={isTyping ? renderTypingIndicator() : showSamples ? renderSamples() : null}
         />
 
         {/* Input */}
@@ -179,7 +192,7 @@ export default function ChatScreen() {
               style={{ maxHeight: 100 }}
               value={inputText}
               onChangeText={setInputText}
-              placeholder="Ask about the building..."
+              placeholder={buildingIdState ? 'Ask about the building...' : 'Ask about campus...'}
               placeholderTextColor="#999"
               multiline
               maxLength={500}

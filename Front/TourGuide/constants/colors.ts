@@ -1,9 +1,11 @@
+import { palette } from './theme';
+
 // CMU Brand colors — see "CMU Brand Quick Guide" / brand.cmu.edu
-export const CMU_RED = '#C41230';      // Carnegie Red (PMS 187C)
-export const BLACK = '#000000';        // Black
-export const IRON_GRAY = '#6D6E71';    // Iron Gray (PMS Cool Gray 10 C)
-export const STEEL_GRAY = '#E0E0E0';   // Steel Gray (PMS Cool Gray 4 C)
-export const WHITE = '#FFFFFF';        // White
+export const CMU_RED = palette.red;
+export const BLACK = palette.black;
+export const IRON_GRAY = palette.iron;
+export const STEEL_GRAY = palette.steel;
+export const WHITE = palette.white;
 
 // Distinct accent used to set campus landmarks (sculptures, traditions, etc.)
 // apart from buildings on the map. A saturated golden yellow that reads

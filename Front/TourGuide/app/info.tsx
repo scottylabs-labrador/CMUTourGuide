@@ -6,10 +6,9 @@ import { Ionicons } from '@expo/vector-icons';
 import { useBuildings } from '../contexts/BuildingContext';
 import { clearAllChatSessions } from '../utils/chatStorage';
 import { CMU_RED } from '../constants/colors';
+import { PRIVACY_POLICY_URL } from '../constants/links';
 import FeedbackModal from '../components/FeedbackModal';
 import ScreenHeader from '../components/ScreenHeader';
-
-const PRIVACY_POLICY_URL = 'https://scottylabs-labrador.github.io/CMUTourGuide/privacy-policy';
 
 export default function InfoScreen() {
   const router = useRouter();

@@ -5,9 +5,11 @@ import {
   FlatList,
   Dimensions,
 } from 'react-native';
-import { SafeAreaView, useSafeAreaInsets } from 'react-native-safe-area-context';
+import { SafeAreaView } from 'react-native-safe-area-context';
 import * as Haptics from 'expo-haptics';
 import { useBuildings } from '../../contexts/BuildingContext';
+import AppHeader from '../../components/AppHeader';
+import { useTabBarSpace } from '../../components/TabBar';
 import SummaryModal from '../../components/SummaryModal';
 import BuildingCard from '../../components/BuildingCard';
 import { getAllBuildingIds, getBuilding } from '../../services/buildingService';
@@ -32,7 +34,7 @@ export default function AllBuildingsScreen() {
   const [showSummaryPopup, setShowSummaryPopup] = React.useState(false);
   const [selectedBuildingId, setSelectedBuildingId] = React.useState('');
   const posthog = usePostHog();
-  const insets = useSafeAreaInsets();
+  const tabBarSpace = useTabBarSpace();
 
   const buildingIds = getAllBuildingIds();
 
@@ -78,13 +80,7 @@ export default function AllBuildingsScreen() {
 
   return (
     <SafeAreaView className="flex-1 bg-[#F8F9FA]" edges={['left', 'right']}>
-      {/* Red header runs under the status bar, matching Home */}
-      <View
-        className="items-center pb-[14px] bg-cmu-red"
-        style={{ paddingHorizontal: HORIZONTAL_PADDING, paddingTop: insets.top + 14 }}
-      >
-        <Text className="font-serif-bold text-[20px] text-white">All Buildings</Text>
-      </View>
+      <AppHeader title="Buildings" />
 
       <View
         className="flex-row items-center justify-between py-3 bg-white border-b border-border"
@@ -104,7 +100,7 @@ export default function AllBuildingsScreen() {
         contentContainerStyle={{
           paddingHorizontal: HORIZONTAL_PADDING,
           paddingTop: 16,
-          paddingBottom: 32,
+          paddingBottom: tabBarSpace,
         }}
         columnWrapperStyle={{ marginBottom: COLUMN_GAP }}
         showsVerticalScrollIndicator={false}
